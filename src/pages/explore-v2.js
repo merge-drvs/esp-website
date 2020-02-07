@@ -1,246 +1,285 @@
-import React from "react"
-import styled from "styled-components"
+import React, { useState } from "react"
+import { navigate } from "gatsby"
+import { useToasts } from "react-toast-notifications"
+import Select from "react-select"
+
 import SEO from "../components/seo"
-import { REFERRAL_SOURCES } from "../utils/form-inputs"
-// import horzLogo from "../images/horz-logo.svg"
-// import vertLogo from "../images/vert-logo.svg"
+import { REFERRAL_SOURCES, COUNTRIES } from "../utils/form-inputs"
+import {
+  PageBody,
+  Form,
+  Label,
+  Input,
+  TextArea,
+  Button,
+  FormHeader,
+  Required,
+} from "../components/SharedStyledComponents"
 
-const Header = styled.header`
-  max-width: 548px;
-  margin: auto;
-  margin-top: 3rem;
-  margin-bottom: 3rem;
-`
+const countryOptions = COUNTRIES.map(country => {
+  return { value: country, label: country, name: "country" }
+})
 
-const Form = styled.form`
-  display: flex;
-  flex-direction: column;
-  background-color: #fafafa;
-  padding: 2rem 4rem;
-  border-radius: 4px;
-`
+const referralSourceOptions = REFERRAL_SOURCES.map(source => {
+  return { value: source, label: source, name: "referralSource" }
+})
 
-const Label = styled.label`
-  display: flex;
-  flex-direction: column;
-  margin-top: 1rem;
-  margin-bottom: 2rem;
-`
-
-const Input = styled.input`
-  border: 2px solid #d1d1d1;
-`
-const TextArea = styled.textarea`
-  border: 2px solid #d1d1d1;
-`
-
-class ExplorePageV2 extends React.Component {
-  state = {
-    nameOrProject: "",
-    profile: "",
+const ExplorePageV2 = () => {
+  const [formState, setFormState] = useState({
+    name: "",
+    projectName: "",
+    teamProfile: "",
     areaOfExpertise: "",
     whyEthereum: "",
-    recentProjectDevelopment: "",
+    recentProjectsOrDevelopments: "",
     previousWork: "",
     questions: "",
-    location: "",
+    city: "",
+    country: "",
     contactEmail: "",
     referralSource: "",
     referralName: "",
-  }
+  })
 
-  handleInputChange = event => {
+  const { addToast } = useToasts()
+
+  const handleInputChange = event => {
     const target = event.target
     const value = target.value
     const name = target.name
-    this.setState({
-      [name]: value,
-    })
+    setFormState({ ...formState, [name]: value })
   }
 
-  handleSubmit = event => {
-    event.preventDefault()
-    this.submitInquiry()
+  const handleSelectChange = selectedOption => {
+    setFormState({ ...formState, [selectedOption.name]: selectedOption.value })
   }
 
-  submitInquiry = () => {
+  const submitInquiry = () => {
     fetch("/.netlify/functions/inquiry", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(this.state),
+      body: JSON.stringify(formState),
     })
       .then(response => response.json())
-      .then(result => {
-        console.log("Inquiry Success:", { result })
+      .then(() => {
+        addToast("Success!", {
+          appearance: "success",
+          autoDismiss: true,
+        })
+        navigate("/thanks/")
       })
       .catch(error => {
-        console.error("Inquiry Error:", error)
+        console.error(error)
+        addToast("Error submitting, please try again.", {
+          appearance: "error",
+          autoDismiss: true,
+        })
       })
   }
 
-  render() {
-    return (
-      <>
-        <SEO title="Explore Inquiry" />
-        <div className="page-content">
-          {/* <div className="image">
-            <img
-              className="horz-logo"
-              src={horzLogo}
-              alt="Ecosystem Support Program Horizontal Logo"
-            />
-            <img
-              className="vert-logo"
-              src={vertLogo}
-              alt="Ecosystem Support Program Vertical Logo"
-            />
-          </div> */}
-          <Header>
-            <h1>Exploring possibilities</h1>
-            <p>
-              Tell us a bit about yourself, your skills, what you're excited
-              about, and what questions you have. We only collect the following
-              information submitted below and will not use or share for any
-              purposes other than evaluation.
-            </p>
-          </Header>
-          <Form onSubmit={this.handleSubmit}>
-            <Label>
-              Name or project
-              <Input
-                type="text"
-                name="nameOrProject"
-                value={this.state.nameOrProject}
-                onChange={this.handleInputChange}
-              />
-            </Label>
-            <Label>
-              Profile
-              <div>
-                <small>
-                  Tell us a little bit about yourself - whatever you think we
-                  should know.
-                </small>
-              </div>
-              <TextArea
-                name="profile"
-                value={this.state.profile}
-                onChange={this.handleInputChange}
-              />
-            </Label>
-            <Label>
-              Area of expertise
-              <div>
-                <small>
-                  What is unique about your skill set? What kinds of problems do
-                  you enjoy solving?
-                </small>
-              </div>
-              <TextArea
-                name="areaOfExpertise"
-                value={this.state.areaOfExpertise}
-                onChange={this.handleInputChange}
-              />
-            </Label>
-            <Label>
-              Why Ethereum?
-              <TextArea
-                name="whyEthereum"
-                value={this.state.whyEthereum}
-                onChange={this.handleInputChange}
-              />
-            </Label>
-            <Label>
-              What's a project or development that you were excited about
-              recently?
-              <TextArea
-                name="recentProjectDevelopment"
-                value={this.state.recentProjectDevelopment}
-                onChange={this.handleInputChange}
-              />
-            </Label>
-            <Label>
-              Previous work
-              <div>
-                <small>
-                  Please provide links to published code, research, or other
-                  documentation of what you're working on.
-                </small>
-              </div>
-              <TextArea
-                name="previousWork"
-                value={this.state.previousWork}
-                onChange={this.handleInputChange}
-              />
-            </Label>
-            <Label>
-              What questions can we answer for you?
-              <TextArea
-                name="questions"
-                value={this.state.questions}
-                onChange={this.handleInputChange}
-              />
-            </Label>
-
-            {/* TODO update to search dropdown? break out into city/country? or leave as text Input? */}
-            <Label>
-              Where are you located?
-              <Input
-                type="text"
-                name="location"
-                value={this.state.location}
-                onChange={this.handleInputChange}
-              />
-            </Label>
-            <Label>
-              Contact email
-              <Input
-                type="email"
-                name="contactEmail"
-                value={this.state.contactEmail}
-                onChange={this.handleInputChange}
-              />
-            </Label>
-            <Label>
-              How did you hear about Ecosystem Support?
-              <select
-                required
-                defaultValue={"DEFAULT"}
-                name="referralSource"
-                onChange={this.handleInputChange}
-              >
-                <option hidden disabled value="DEFAULT">
-                  -- select an option --
-                </option>
-                {REFERRAL_SOURCES.map((source, i) => {
-                  return (
-                    <option key={i} value={source}>
-                      {source}
-                    </option>
-                  )
-                })}
-              </select>
-            </Label>
-            <Label>
-              Did anyone recommend that you contact Ecosystem Support? If so,
-              who?
-              <Input
-                type="text"
-                name="referralName"
-                value={this.state.referralName}
-                onChange={this.handleInputChange}
-              />
-            </Label>
-            <div>
-              <button type="submit">Submit</button>
-            </div>
-          </Form>
-        </div>
-      </>
-    )
+  const handleSubmit = event => {
+    event.preventDefault()
+    submitInquiry()
   }
+
+  // TODO add email validation
+  const isFormValid = () => {
+    let isValid = true
+    const requiredFields = [
+      "name",
+      "contactEmail",
+      "teamProfile",
+      "areaOfExpertise",
+      "whyEthereum",
+      "recentProjectsOrDevelopments",
+    ]
+    requiredFields.forEach(field => {
+      if (!formState[field]) {
+        isValid = false
+      }
+    })
+    return isValid
+  }
+
+  const isValid = isFormValid()
+
+  return (
+    <>
+      <SEO title="Explore Inquiry" />
+      <PageBody>
+        <FormHeader>
+          <h1>Exploring possibilities</h1>
+          <p>
+            Tell us a bit about yourself, your skills, what you're excited
+            about, and what questions you have. We only collect the following
+            information submitted below and will not use or share for any
+            purposes other than evaluation.
+          </p>
+        </FormHeader>
+        <Form onSubmit={handleSubmit}>
+          <Label>
+            <span>
+              Your name <Required>*</Required>
+            </span>
+            <div>
+              <small>
+                Use whichever preferred name you would like our team to address
+                you by.
+              </small>
+            </div>
+
+            <Input
+              type="text"
+              name="name"
+              value={formState.name}
+              onChange={handleInputChange}
+            />
+          </Label>
+          <Label>
+            <span>
+              Contact email <Required>*</Required>
+            </span>
+            <Input
+              type="email"
+              name="contactEmail"
+              value={formState.contactEmail}
+              onChange={handleInputChange}
+            />
+          </Label>
+          <Label>
+            <span>Project name</span>
+            <div>
+              <small>
+                What's name of the project you’re currently working on? This is
+                optional.
+              </small>
+            </div>
+            <Input
+              type="text"
+              name="projectName"
+              value={formState.projectName}
+              onChange={handleInputChange}
+            />
+          </Label>
+          <Label>
+            <span>
+              Profile <Required>*</Required>
+            </span>
+            <div>
+              <small>
+                Tell us a little bit about yourself - whatever you think we
+                should know.
+              </small>
+            </div>
+            <TextArea
+              name="teamProfile"
+              value={formState.teamProfile}
+              onChange={handleInputChange}
+            />
+          </Label>
+          <Label>
+            <span>
+              Area of expertise <Required>*</Required>
+            </span>
+            <div>
+              <small>
+                What is unique about your skill set? What kinds of problems do
+                you enjoy solving?
+              </small>
+            </div>
+            <TextArea
+              name="areaOfExpertise"
+              value={formState.areaOfExpertise}
+              onChange={handleInputChange}
+            />
+          </Label>
+          <Label>
+            <span>
+              Why Ethereum? <Required>*</Required>
+            </span>
+            <TextArea
+              name="whyEthereum"
+              value={formState.whyEthereum}
+              onChange={handleInputChange}
+            />
+          </Label>
+          <Label>
+            <span>
+              What's a project or development that you were excited about
+              recently? <Required>*</Required>
+            </span>
+            <TextArea
+              name="recentProjectsOrDevelopments"
+              value={formState.recentProjectsOrDevelopments}
+              onChange={handleInputChange}
+            />
+          </Label>
+          <Label>
+            Previous work
+            <div>
+              <small>
+                Please provide links to published code, research, or other
+                documentation of what you're working on.
+              </small>
+            </div>
+            <TextArea
+              name="previousWork"
+              value={formState.previousWork}
+              onChange={handleInputChange}
+            />
+          </Label>
+          <Label>
+            What questions can we answer for you?
+            <TextArea
+              name="questions"
+              value={formState.questions}
+              onChange={handleInputChange}
+            />
+          </Label>
+
+          <Label>
+            What country are you located in?
+            <Select options={countryOptions} onChange={handleSelectChange} />
+          </Label>
+
+          <Label>
+            What city are you located in?
+            <Input
+              type="text"
+              name="city"
+              value={formState.city}
+              onChange={handleInputChange}
+            />
+          </Label>
+
+          <Label>
+            How did you hear about Ecosystem Support?
+            <Select
+              options={referralSourceOptions}
+              onChange={handleSelectChange}
+            />
+          </Label>
+
+          <Label>
+            Did anyone recommend that you contact Ecosystem Support? If so, who?
+            <Input
+              type="text"
+              name="referralName"
+              value={formState.referralName}
+              onChange={handleInputChange}
+            />
+          </Label>
+          <div>
+            <Button disabled={!isValid} type="submit">
+              Submit
+            </Button>
+          </div>
+        </Form>
+      </PageBody>
+    </>
+  )
 }
 
 export default ExplorePageV2
