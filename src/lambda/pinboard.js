@@ -2,12 +2,8 @@ const axios = require("axios")
 
 exports.handler = async function(event, context) {
   try {
-    const {
-      AIRTABLE_API_KEY,
-      AIRTABLE_BASE_ID,
-      AIRTABLE_TABLE_NAME,
-    } = process.env
-    const baseURL = `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/${AIRTABLE_TABLE_NAME}`
+    const { AIRTABLE_API_KEY, AIRTABLE_BASE_ID } = process.env
+    const baseURL = `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/Pinboard`
 
     const resp = await axios.get(`${baseURL}?api_key=${AIRTABLE_API_KEY}`)
 
