@@ -245,7 +245,7 @@ export const MergeDataChallengeForm: FC = () => {
               </Box>
             )}
 
-            {errors?.email?.type === 'maxLength' && (
+            {errors?.title?.type === 'maxLength' && (
               <Box mt={1}>
                 <PageText as='small' fontSize='helpText' color='red.500'>
                   Title cannot exceed 128 characters.
