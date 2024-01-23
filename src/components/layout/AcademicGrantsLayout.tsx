@@ -20,7 +20,7 @@ export const AcademicGrantsLayout: FC = ({ children }) => {
       >
         The Ethereum Foundation is sponsoring a wave of grants to support Ethereum-related academic
         work. This grants round has up to <strong>$1M</strong> in total available funds. Proposals
-        are due <strong>23:59 UTC February 27th, 2023</strong>. All of the details you&apos;ll need
+        are due <strong>23:59 UTC February 27th, 2024</strong>. All of the details you&apos;ll need
         to apply can be found below.
       </GrantsHero>
 
