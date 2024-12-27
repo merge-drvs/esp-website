@@ -1,4 +1,4 @@
-import { Accordion, Box, Center, Flex, forwardRef, Link, ListItem, Stack } from '@chakra-ui/react';
+import { Accordion, Box, Flex, forwardRef, Link, ListItem, Stack } from '@chakra-ui/react';
 import { useInView } from 'react-intersection-observer';
 import type { NextPage } from 'next';
 
@@ -9,11 +9,12 @@ import {
   PageSection,
   PageText,
   PageMetadata,
-  BannerApplicationClosed,
-  Banner
+  Banner,
+  ReadyToApply
 } from '../../components/UI';
 
 import {
+  ACADEMIC_GRANTS_APPLY_URL,
   ACADEMIC_GRANTS_EMAIL_ADDRESS,
   HOME_URL,
   OFFICE_HOURS_URL,
@@ -38,12 +39,13 @@ const AcademicGrants: NextPage = () => {
   const [ref7, inView7] = useInView({ threshold: 0.5, initialInView: false });
   const [ref8, inView8] = useInView({ threshold: 0.5, initialInView: false });
   const [ref9, inView9] = useInView({ threshold: 0.5, initialInView: false });
-  const [ref10, inView10] = useInView({ threshold: 0, initialInView: false });
+  const [ref10, inView10] = useInView({ threshold: 0.5, initialInView: false });
+  const [ref11, inView11] = useInView({ threshold: 0, initialInView: false });
 
   return (
     <>
       <PageMetadata
-        title='Academic Grants Round 2024'
+        title='Academic Grants Round'
         description='The Ethereum Foundation is sponsoring a wave of grants to support Ethereum-related academic work. Find all the details you need to apply here.'
       />
 
@@ -62,13 +64,12 @@ const AcademicGrants: NextPage = () => {
                 inView7,
                 inView8,
                 inView9,
-                inView10
+                inView10,
+                inView11
               ]}
             />
 
             <Box w={{ lg: '70%' }} px={{ md: 20 }} pr={{ lg: 12 }}>
-              <BannerApplicationClosed mb={12}></BannerApplicationClosed>
-
               <Banner
                 bgGradient='linear(to-br, brand.whoWeSupport.bgGradient.start 0%, brand.whoWeSupport.bgGradient.end 100%)'
                 color='brand.heading'
@@ -419,6 +420,12 @@ const AcademicGrants: NextPage = () => {
                       </PageText>
                     </FAQItem>
                   </Accordion>
+                </Section>
+
+                <Section id='apply' ref={ref11}>
+                  <Stack>
+                    <ReadyToApply link={`${ACADEMIC_GRANTS_APPLY_URL}`} />
+                  </Stack>
                 </Section>
               </Stack>
             </Box>
